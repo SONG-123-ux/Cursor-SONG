@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>餐饮点餐系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(180deg, #fffde7 0%, #fff9c4 50%, #fff59d 100%);
+            min-height: 100vh;
+            color: #5d4037;
+            padding: 24px;
+        }
+        .container { max-width: 1280px; margin: 0 auto; }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding: 16px 24px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(245, 127, 23, 0.15);
+        }
+        header h1 { font-size: 24px; font-weight: 600; color: #f57f17; }
+        .header-right { display: flex; gap: 16px; align-items: center; }
+        .cart-badge {
+            background: #f57f17;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .table-input {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .table-input input {
+            width: 80px;
+            padding: 8px 12px;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 24px;
+        }
+        @media (max-width: 960px) { .main { grid-template-columns: 1fr; } }
+        .menu-section {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 16px rgba(245, 127, 23, 0.15);
+            border: 1px solid rgba(245, 127, 23, 0.2);
+        }
+        .search-bar {
+            margin-bottom: 20px;
+        }
+        .search-bar input {
+            width: 100%;
+            padding: 12px 16px 12px 40px;
+            border: 1px solid rgba(245, 127, 23, 0.3);
+            border-radius: 10px;
+            font-size: 14px;
+            background: #fffde7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='%23f57f17' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z'/%3E%3C/svg%3E") no-repeat 14px center;
+        }
+        .search-bar input:focus { outline: none; border-color: #f57f17; }
+        .search-bar input::placeholder { color: #8d6e63; }
+        .menu-section h2 {
+            font-size: 16px;
+            color: #f57f17;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #ffeb3b;
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 16px;
+        }
+        .menu-item {
+            background: #fffde7;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(245, 127, 23, 0.2);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .menu-item:hover {
+            box-shadow: 0 4px 16px rgba(245, 127, 23, 0.25);
+            transform: translateY(-3px);
+        }
+        .menu-item .img-wrap {
+            width: 100%;
+            height: 100px;
+            overflow: hidden;
+            background: #fff9c4;
+        }
+        .menu-item .img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .menu-item .info { padding: 12px 40px 12px 12px; position: relative; min-height: 60px; }
+        .menu-item .name { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+        .menu-item .price { font-size: 14px; color: #f57f17; font-weight: 600; }
+        .menu-item .add-btn-wrap {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .menu-item .add-num {
+            font-size: 13px;
+            font-weight: 600;
+            color: #f57f17;
+        }
+        .menu-item .add-btn {
+            width: 24px;
+            height: 24px;
+            border: 1px solid #ffc107;
+            background: #fff;
+            border-radius: 50%;
+            font-size: 14px;
+            color: #f57f17;
+            cursor: pointer;
+            font-weight: 600;
+            line-height: 1;
+            padding: 0;
+        }
+        .menu-item .add-btn:hover { background: #ffeb3b; }
+        .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab {
+            padding: 10px 18px;
+            background: #fff;
+            border: 1px solid rgba(245, 127, 23, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #5d4037;
+        }
+        .tab:hover, .tab.active {
+            background: #ffeb3b;
+            border-color: #f57f17;
+            color: #f57f17;
+        }
+        .cart-section {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 16px rgba(245, 127, 23, 0.15);
+            border: 1px solid rgba(245, 127, 23, 0.2);
+            height: fit-content;
+            position: sticky;
+            top: 24px;
+        }
+        .cart-section h2 {
+            font-size: 16px;
+            color: #f57f17;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ffeb3b;
+        }
+        .order-note {
+            margin-bottom: 16px;
+        }
+        .order-note textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid rgba(245, 127, 23, 0.3);
+            border-radius: 8px;
+            font-size: 13px;
+            resize: vertical;
+            min-height: 60px;
+        }
+        .order-note textarea:focus { outline: none; border-color: #f57f17; }
+        .cart-list { max-height: 280px; overflow-y: auto; }
+        .cart-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #fff8e1;
+        }
+        .cart-item:last-child { border-bottom: none; }
+        .cart-item .thumb {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            object-fit: cover;
+            margin-right: 12px;
+        }
+        .cart-item .info { flex: 1; }
+        .cart-item .name { font-size: 14px; }
+        .cart-item .price { font-size: 12px; color: #f57f17; }
+        .cart-item .qty-control {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .cart-item .qty-btn {
+            width: 28px;
+            height: 28px;
+            border: 1px solid #ffc107;
+            background: #fffde7;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            color: #f57f17;
+            line-height: 1;
+        }
+        .cart-item .qty-btn:hover { background: #ffeb3b; }
+        .cart-item .qty { min-width: 24px; text-align: center; font-weight: 500; }
+        .cart-item .remove {
+            margin-left: 8px;
+            color: #d32f2f;
+            cursor: pointer;
+            font-size: 18px;
+        }
+        .cart-empty { text-align: center; padding: 40px 20px; color: #8d6e63; }
+        .cart-total {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 2px solid #ffeb3b;
+            font-size: 18px;
+            font-weight: 600;
+            color: #f57f17;
+        }
+        .cart-actions { display: flex; gap: 10px; margin-top: 16px; }
+        .btn-submit {
+            flex: 1;
+            padding: 14px;
+            background: #f57f17;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-submit:hover { background: #ff8f00; }
+        .btn-submit:disabled { background: #bdbdbd; cursor: not-allowed; }
+        .btn-clear, .btn-print, .btn-history {
+            padding: 10px 16px;
+            background: transparent;
+            border: 1px solid #f57f17;
+            border-radius: 8px;
+            color: #f57f17;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .btn-clear:hover, .btn-print:hover, .btn-history:hover { background: #fff8e1; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.show { display: flex; }
+        .modal-content {
+            background: #fff;
+            padding: 24px;
+            border-radius: 12px;
+            max-width: 480px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-title { font-size: 18px; margin-bottom: 20px; color: #f57f17; }
+        .history-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #fff8e1;
+            font-size: 14px;
+        }
+        .history-item:last-child { border-bottom: none; }
+        .history-item .time { color: #8d6e63; font-size: 12px; }
+        .history-item .items { margin-top: 4px; }
+        .history-item .total { color: #f57f17; font-weight: 600; margin-top: 4px; }
+        .no-history { text-align: center; padding: 40px; color: #8d6e63; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>餐饮点餐系统</h1>
+            <div class="header-right">
+                <div class="table-input">
+                    <span>桌号：</span>
+                    <input type="text" id="tableNum" placeholder="如：A01">
+                </div>
+                <span class="cart-badge" id="cartBadge">0</span>
+            </div>
+        </header>
+
+        <div class="main">
+            <div class="menu-section">
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="搜索菜品名称..." oninput="filterMenu()">
+                </div>
+                <div class="tabs" id="categoryTabs"></div>
+                <div id="menuContent"></div>
+            </div>
+
+            <div class="cart-section">
+                <h2>购物车</h2>
+                <div class="order-note">
+                    <textarea id="orderNote" placeholder="订单备注（如：不要辣、少盐等）"></textarea>
+                </div>
+                <div class="cart-list" id="cartList">
+                    <div class="cart-empty">暂无商品，请选择菜品</div>
+                </div>
+                <div class="cart-total" id="cartTotal" style="display:none">合计：¥0</div>
+                <div class="cart-actions">
+                    <button class="btn-submit" id="btnSubmit" onclick="submitOrder()" disabled>提交订单</button>
+                    <button class="btn-clear" onclick="clearCart()">清空</button>
+                    <button class="btn-print" onclick="printReceipt()">打印小票</button>
+                </div>
+                <button class="btn-history" onclick="showHistory()" style="width:100%;margin-top:10px">订单历史</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="historyModal">
+        <div class="modal-content">
+            <div class="modal-title">订单历史</div>
+            <div id="historyContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const menuData = {
+            '热菜': [
+                { id: 1, name: '红烧肉', price: 38 },
+                { id: 2, name: '糖醋排骨', price: 42 },
+                { id: 3, name: '宫保鸡丁', price: 32 },
+                { id: 4, name: '鱼香肉丝', price: 28 },
+                { id: 5, name: '清蒸鲈鱼', price: 58 },
+                { id: 6, name: '麻婆豆腐', price: 22 },
+                { id: 7, name: '东坡肉', price: 48 },
+                { id: 8, name: '水煮鱼', price: 45 },
+                { id: 9, name: '回锅肉', price: 32 },
+                { id: 10, name: '蒜香排骨', price: 40 },
+                { id: 11, name: '干锅牛蛙', price: 52 },
+                { id: 12, name: '辣子鸡', price: 36 },
+                { id: 13, name: '番茄炒蛋', price: 18 },
+                { id: 14, name: '青椒肉丝', price: 26 },
+                { id: 15, name: '酸菜鱼', price: 42 }
+            ],
+            '凉菜': [
+                { id: 16, name: '凉拌黄瓜', price: 12 },
+                { id: 17, name: '皮蛋豆腐', price: 18 },
+                { id: 18, name: '口水鸡', price: 28 },
+                { id: 19, name: '蒜泥白肉', price: 26 },
+                { id: 20, name: '凉拌木耳', price: 16 },
+                { id: 21, name: '夫妻肺片', price: 32 },
+                { id: 22, name: '凉拌海带丝', price: 14 },
+                { id: 23, name: '泡椒凤爪', price: 22 },
+                { id: 24, name: '凉拌三丝', price: 15 }
+            ],
+            '主食': [
+                { id: 25, name: '蛋炒饭', price: 15 },
+                { id: 26, name: '牛肉面', price: 22 },
+                { id: 27, name: '水饺(10个)', price: 18 },
+                { id: 28, name: '葱油饼', price: 10 },
+                { id: 29, name: '扬州炒饭', price: 20 },
+                { id: 30, name: '炸酱面', price: 18 },
+                { id: 31, name: '小笼包(6个)', price: 22 },
+                { id: 32, name: '馄饨', price: 16 },
+                { id: 33, name: '刀削面', price: 20 },
+                { id: 34, name: '米饭', price: 3 }
+            ],
+            '汤羹': [
+                { id: 35, name: '番茄蛋花汤', price: 12 },
+                { id: 36, name: '紫菜蛋花汤', price: 10 },
+                { id: 37, name: '酸辣汤', price: 15 },
+                { id: 38, name: '排骨汤', price: 22 },
+                { id: 39, name: '鱼头豆腐汤', price: 28 },
+                { id: 40, name: '冬瓜排骨汤', price: 18 }
+            ],
+            '饮品': [
+                { id: 41, name: '酸梅汤', price: 8 },
+                { id: 42, name: '豆浆', price: 6 },
+                { id: 43, name: '可乐', price: 5 },
+                { id: 44, name: '鲜榨果汁', price: 15 },
+                { id: 45, name: '雪碧', price: 5 },
+                { id: 46, name: '王老吉', price: 8 },
+                { id: 47, name: '绿茶', price: 6 },
+                { id: 48, name: '啤酒', price: 10 }
+            ]
+        };
+
+        const allDishes = [];
+        Object.entries(menuData).forEach(([cat, items]) => {
+            items.forEach(d => allDishes.push({ ...d, category: cat }));
+        });
+
+        function getImgUrl(id) {
+            return `https://picsum.photos/seed/food${id}/200/200`;
+        }
+
+        let cart = {};
+        let currentCategory = Object.keys(menuData)[0];
+
+        function renderTabs() {
+            document.getElementById('categoryTabs').innerHTML = Object.keys(menuData).map(cat =>
+                `<div class="tab ${cat === currentCategory ? 'active' : ''}" onclick="switchCategory('${cat}')">${cat}</div>`
+            ).join('');
+        }
+
+        function switchCategory(cat) {
+            currentCategory = cat;
+            renderTabs();
+            renderMenu();
+        }
+
+        function filterMenu() {
+            renderMenu();
+        }
+
+        function renderMenu() {
+            const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+            let items = menuData[currentCategory] || [];
+            if (keyword) {
+                items = allDishes.filter(d => d.name.includes(keyword));
+            }
+            document.getElementById('menuContent').innerHTML = `
+                <h2>${keyword ? '搜索结果' : currentCategory}</h2>
+                <div class="menu-grid">
+                    ${items.map(item => `
+                        <div class="menu-item">
+                            <div class="img-wrap">
+                                <img src="${getImgUrl(item.id)}" alt="${item.name}" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect fill=%22%23fff9c4%22 width=%22200%22 height=%22200%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 fill=%22%23f57f17%22 font-size=%2220%22 text-anchor=%22middle%22 dy=%22.3em%22%3E${item.name}%3C/text%3E%3C/svg%3E'">
+                            </div>
+                            <div class="info">
+                                <div class="name">${item.name}</div>
+                                <div class="price">¥${item.price}</div>
+                                <div class="add-btn-wrap">
+                                    <span class="add-num" id="addNum${item.id}">${(cart[item.id] && cart[item.id].qty) || 0}</span>
+                                    <button class="add-btn" onclick="event.stopPropagation();addToCart(${item.id}, '${item.name}', ${item.price}, '${getImgUrl(item.id)}', 1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>`;
+        }
+
+        function addToCart(id, name, price, img, qty = 1) {
+            if (!cart[id]) cart[id] = { name, price, img, qty: 0 };
+            cart[id].qty += qty;
+            renderCart();
+        }
+
+        function updateQty(id, delta) {
+            if (!cart[id]) return;
+            cart[id].qty += delta;
+            if (cart[id].qty <= 0) delete cart[id];
+            renderCart();
+        }
+
+        function removeItem(id) {
+            delete cart[id];
+            renderCart();
+        }
+
+        function getCartCount() {
+            return Object.values(cart).reduce((s, i) => s + i.qty, 0);
+        }
+
+        function renderCart() {
+            const list = document.getElementById('cartList');
+            const totalEl = document.getElementById('cartTotal');
+            const btnSubmit = document.getElementById('btnSubmit');
+            document.getElementById('cartBadge').textContent = getCartCount();
+            const keys = Object.keys(cart);
+
+            if (keys.length === 0) {
+                list.innerHTML = '<div class="cart-empty">暂无商品，请选择菜品</div>';
+                totalEl.style.display = 'none';
+                btnSubmit.disabled = true;
+                document.getElementById('cartBadge').textContent = '0';
+                renderMenu();
+                return;
+            }
+
+            let total = 0;
+            list.innerHTML = keys.map(id => {
+                const item = cart[id];
+                total += item.price * item.qty;
+                return `
+                    <div class="cart-item">
+                        <img class="thumb" src="${item.img}" alt="${item.name}" onerror="this.style.display='none'">
+                        <div class="info">
+                            <div class="name">${item.name}</div>
+                            <div class="price">¥${item.price} × ${item.qty}</div>
+                        </div>
+                        <div class="qty-control">
+                            <button class="qty-btn" onclick="updateQty(${id}, -1)">−</button>
+                            <span class="qty">${item.qty}</span>
+                            <button class="qty-btn" onclick="updateQty(${id}, 1)">+</button>
+                            <span class="remove" onclick="removeItem(${id})">×</span>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            totalEl.style.display = 'block';
+            totalEl.textContent = '合计：¥' + total;
+            btnSubmit.disabled = false;
+            renderMenu();
+        }
+
+        function clearCart() {
+            cart = {};
+            renderCart();
+        }
+
+        function saveOrderToHistory(order) {
+            let history = JSON.parse(localStorage.getItem('orderHistory') || '[]');
+            history.unshift(order);
+            if (history.length > 50) history = history.slice(0, 50);
+            localStorage.setItem('orderHistory', JSON.stringify(history));
+        }
+
+        function submitOrder() {
+            const keys = Object.keys(cart);
+            if (keys.length === 0) return;
+            let total = 0;
+            const items = keys.map(id => {
+                const item = cart[id];
+                total += item.price * item.qty;
+                return `${item.name} × ${item.qty}`;
+            });
+            const tableNum = document.getElementById('tableNum').value.trim() || '未填写';
+            const note = document.getElementById('orderNote').value.trim();
+            const order = {
+                time: new Date().toLocaleString('zh-CN'),
+                table: tableNum,
+                items: items,
+                total,
+                note
+            };
+            saveOrderToHistory(order);
+            alert(`订单已提交！\n\n桌号：${tableNum}\n${items.join('\n')}\n\n合计：¥${total}${note ? '\n备注：' + note : ''}`);
+            clearCart();
+            document.getElementById('orderNote').value = '';
+        }
+
+        function printReceipt() {
+            const keys = Object.keys(cart);
+            if (keys.length === 0) {
+                alert('购物车为空，无法打印');
+                return;
+            }
+            let total = 0;
+            const items = keys.map(id => {
+                const item = cart[id];
+                total += item.price * item.qty;
+                return `${item.name} × ${item.qty}  ¥${item.price * item.qty}`;
+            }).join('\n');
+            const tableNum = document.getElementById('tableNum').value.trim() || '未填写';
+            const note = document.getElementById('orderNote').value.trim();
+            const win = window.open('', '_blank');
+            win.document.write(`
+                <html><head><title>点餐小票</title>
+                <style>body{font-family:Microsoft YaHei;padding:20px;font-size:14px;}
+                h2{text-align:center;margin-bottom:20px;}
+                .line{border-bottom:1px dashed #999;padding:8px 0;}
+                .total{font-size:18px;font-weight:bold;margin-top:16px;}
+                </style></head><body>
+                <h2>餐饮点餐小票</h2>
+                <div class="line">桌号：${tableNum}</div>
+                <div class="line">时间：${new Date().toLocaleString('zh-CN')}</div>
+                <div class="line">${items.replace(/\n/g, '<br>')}</div>
+                ${note ? '<div class="line">备注：' + note + '</div>' : ''}
+                <div class="total">合计：¥${total}</div>
+                <p style="text-align:center;margin-top:24px;">谢谢惠顾</p>
+                </body></html>`);
+            win.document.close();
+            win.print();
+            win.close();
+        }
+
+        function showHistory() {
+            const history = JSON.parse(localStorage.getItem('orderHistory') || '[]');
+            document.getElementById('historyContent').innerHTML = history.length === 0
+                ? '<div class="no-history">暂无订单历史</div>'
+                : history.map(o => `
+                    <div class="history-item">
+                        <div class="time">${o.time} | 桌号：${o.table}</div>
+                        <div class="items">${o.items.join('、')}</div>
+                        <div class="total">合计：¥${o.total}${o.note ? ' | 备注：' + o.note : ''}</div>
+                    </div>`).join('');
+            document.getElementById('historyModal').classList.add('show');
+        }
+
+        document.getElementById('historyModal').addEventListener('click', e => {
+            if (e.target.id === 'historyModal') e.target.classList.remove('show');
+        });
+
+        renderTabs();
+        renderMenu();
+    </script>
+</body>
+</html>
